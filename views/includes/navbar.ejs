@@ -67,38 +67,30 @@
 </style>
 
 
-<nav class="navbar navbar-expand-sm bg-white border-bottom sticky-top shadow-sm">
-  <div class="container-fluid">
-    <a class="navbar-brand" href="/listings">
-      <i class="fa-solid fa-compass"></i>
+<nav class="site-nav">
+  <div class="site-nav__inner">
+    <a class="brand" href="/listings" aria-label="Wanderlust home">
+      <span class="brand__mark"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
+      <span class="brand__name">Wanderlust</span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup">
-      <span class="navbar-toggler-icon"></span>
-    </button>
 
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link" href="/listings">Explore</a>
-        <a class="nav-link highlight-btn" href="/listings/new">Become a host</a>
-      </div>
+    <form class="nav-search" action="/listings" method="get" role="search">
+      <label class="visually-hidden" for="nav-search-input">Search stays and destinations</label>
+      <input id="nav-search-input" name="q" type="search" placeholder="Search stays or destinations" value="<%= typeof searchQuery === 'undefined' ? '' : searchQuery %>">
+      <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
+    </form>
 
-      <div class="navbar-nav ms-auto">
-        <form class="d-flex search-form" role="search">
-          <input class="form-control search-inp me-2" type="search" placeholder="Search destination" />
-          <button class="btn search-btn" type="submit">
-            <i class="fa-solid fa-magnifying-glass"></i>Search
-          </button>
+    <div class="nav-actions">
+      <a class="host-link" href="/listings/new">Become a host</a>
+      <% if (typeof currUser === "undefined" || !currUser) { %>
+        <a class="account-link" href="/login">Log in</a>
+        <a class="account-link account-link--accent" href="/signup">Sign up</a>
+      <% } else { %>
+        <span class="account-name"><i class="fa-regular fa-circle-user" aria-hidden="true"></i> <%= currUser.username || currUser.name || "Account" %></span>
+        <form action="/logout" method="post">
+          <button class="account-link" type="submit">Log out</button>
         </form>
-      </div>
-
-      <div class="navbar-nav ms-auto">
-        <% if (!currUser) { %>
-          <a class="nav-link" href="/signup"><b>Sign Up</b></a>
-          <a class="nav-link" href="/login"><b>Log in</b></a>
-        <% } else { %>
-          <a class="nav-link" href="/logout"><b>Log out</b></a>
-        <% } %>
-      </div>
+      <% } %>
     </div>
   </div>
 </nav>

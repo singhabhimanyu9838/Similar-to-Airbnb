@@ -1,45 +1,21 @@
 <% layout("/layouts/boilerplate") %>
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">SignUp on WanderLUst</h1>
-  <div class="col-6 offset-3">
-    <form action="/signup" method="post" class="needs-validation" novalidate>
-        <div class="mb-3">
-        <label for="username" class="form-label">Username</label>
-        <input
-         name="username" 
-         id = "username"
-         type="text"
-         class="form-control"
-         required
-         />
-           <div class="valid-feedback">
-            Looks good!
-           </div>
-      </div>
+<main class="auth-page">
+  <section class="auth-panel">
+    <p class="eyebrow">A better kind of getaway</p>
+    <h1>Create your account</h1>
+    <p class="auth-intro">Save the stays you love and share places of your own.</p>
+    <form action="/signup" method="post" class="auth-form">
+      <label for="username">Username</label>
+      <input name="username" id="username" type="text" autocomplete="username" minlength="3" maxlength="30" required>
 
-       <div class="mb-3">
-        <label for="email" class="form-label">Email</label>
-        <input
-         name="email" 
-         id = "email"
-         type="text"
-         class="form-control"
-         required
-         />
+      <label for="email">Email address</label>
+      <input name="email" id="email" type="email" autocomplete="email" required>
 
+      <label for="password">Password</label>
+      <input name="password" id="password" type="password" autocomplete="new-password" minlength="8" required>
 
-          <div class="mb-3">
-        <label for="password" class="form-label">Password</label>
-        <input
-         name="password" 
-         id = "password"
-         type="text"
-         class="form-control"
-         required
-         />
-      </div>
-      <button class="btn btn-success">SignUp</button>
-      </div>
+      <button class="primary-button" type="submit">Create account</button>
     </form>
-  </div>
-</div>
+    <p class="auth-switch">Already have an account? <a href="/login">Log in</a></p>
+  </section>
+</main>

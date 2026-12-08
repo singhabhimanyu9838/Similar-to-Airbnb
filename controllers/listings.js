@@ -1,17 +1,40 @@
 const Listing = require("../models/listing");
- 
-module.exports.index =  async (req,res)=>{
-     const allListing = await Listing.find({});
-     res.render("../views/listings/index.ejs",{allListing});   
+const ExpressError = require("../utils/ExpressError");
+const listingCategories = require("../utils/listingCategories");
+
+module.exports.index = async (req, res) => {
+    const searchQuery = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const selectedCategory = listingCategories.includes(req.query.category) ? req.query.category : "";
+    const filters = {};
+
+    if (searchQuery) {
+        const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const searchRegex = new RegExp(escapedQuery, "i");
+        filters.$or = [
+            { title: searchRegex },
+            { location: searchRegex },
+            { country: searchRegex },
+            { description: searchRegex },
+        ];
+    }
+    if (selectedCategory) filters.category = selectedCategory;
+
+    const allListing = await Listing.find(filters).sort({ _id: -1 });
+    res.render("listings/index.ejs", {
+        allListing,
+        listingCategories,
+        searchQuery,
+        selectedCategory,
+    });
 };
 
-module.exports.renderNewForm = (req,res)=>{
-    res.render("listings/new.ejs");
+module.exports.renderNewForm = (req, res) => {
+    res.render("listings/new.ejs", { listingCategories });
 }
 
-module.exports.showListing =  async (req,res)=>{
-    let {id} = req.params; 
-    const listing =   await Listing.findById(id).populate({
+module.exports.showListing = async (req, res) => {
+    const { id } = req.params;
+    const listing = await Listing.findById(id).populate({
         path:"reviews",
         populate:{
             path:"author",
@@ -21,61 +44,60 @@ module.exports.showListing =  async (req,res)=>{
         req.flash("error" , "Listing you requested for does not exist");
         return res.redirect("/listings");
     }
-    console.log(listing);
-    res.render("listings/show.ejs",{listing});
+    res.render("listings/show.ejs", { listing });
 }
 
-module.exports.creatListing = async(req,res,next)=>{
-    // let {title,description,image,price,country,location} = req.body;
-
-    // let listing = req.body.listing;
-    let url = req.file.path;
-    let filename = req.file.filename;
-    console.log(url , ".." , filename);
+module.exports.createListing = async (req, res) => {
     const newListing = new Listing(req.body.listing);
-    // console.log(req.user);
     newListing.owner = req.user._id;
-    newListing.image = {url,filename};
-    await newListing.save();
-    req.flash("success" , "New Listing Created");
-    res.redirect("/listings");
-   
-}
-
-
-module.exports.renderEditForm = async(req,res)=>{
-    let {id} = req.params; 
-    const listing = await Listing.findById(id); 
-     if(!listing){
-        req.flash("error" , "Listing you requested for does not exist");
-          return res.redirect("/listings");
+    if (req.file) {
+        newListing.image = { url: req.file.path, filename: req.file.filename };
     }
-    let originalImageUrl = listing.image.url;
-    originalImageUrl = originalImageUrl.replace("/upload" , "/upload/w_250");
-    res.render("listings/edit.ejs",{listing,originalImageUrl});
+    await newListing.save();
+    req.flash("success", "Your stay is now listed.");
+    res.redirect(`/listings/${newListing._id}`);
 }
 
 
-module.exports.updateListing = async (req,res) => {
-    
-    let {id} = req.params;
-    let listing = await Listing.findByIdAndUpdate(id , {...req.body.listing});
+module.exports.renderEditForm = async (req, res) => {
+    const { id } = req.params;
+    const listing = await Listing.findById(id);
+    if (!listing) {
+        req.flash("error", "This stay could not be found.");
+        return res.redirect("/listings");
+    }
+    const originalImageUrl = listing.image.url.replace("/upload", "/upload/w_600");
+    res.render("listings/edit.ejs", { listing, originalImageUrl, listingCategories });
+}
 
-    if(typeof req.file != "undefined"){
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = {url,filename};
+
+module.exports.updateListing = async (req, res) => {
+    const { id } = req.params;
+    const listing = await Listing.findByIdAndUpdate(id, req.body.listing, {
+        new: true,
+        runValidators: true,
+    });
+    if (!listing) {
+        req.flash("error", "This stay could not be found.");
+        return res.redirect("/listings");
+    }
+
+    if (req.file) {
+        listing.image = { url: req.file.path, filename: req.file.filename };
         await listing.save();
     }
-    
-    req.flash("success" , "Listing Updated");
+
+    req.flash("success", "Your stay has been updated.");
     res.redirect(`/listings/${id}`);
 }
 
-module.exports.destroyListing = async (req,res)=>{
-    let {id} = req.params;
-    let deleteListing = await Listing.findByIdAndDelete(id);
-    console.log(deleteListing)
-    req.flash("error" , "Listing Deleted");
+module.exports.destroyListing = async (req, res) => {
+    const { id } = req.params;
+    const deletedListing = await Listing.findByIdAndDelete(id);
+    if (!deletedListing) {
+        req.flash("error", "This stay could not be found.");
+        return res.redirect("/listings");
+    }
+    req.flash("success", "The stay has been removed.");
     res.redirect("/listings");
 }

@@ -48,10 +48,13 @@
 }
 
 .starability-slot {
-  display: block;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
   position: relative;
   width: 150px;
-  min-height: 60px;
+  min-width: 150px;
+  min-height: 30px;
   padding: 0;
   border: none;
 }
@@ -108,8 +111,8 @@
 
 .starability-slot > label {
   position: relative;
-  display: inline-block;
-  /* float: left; */
+  display: block;
+  flex: 0 0 30px;
   width: 30px;
   height: 30px;
   font-size: 0.1em;
@@ -195,3 +198,45 @@
   -webkit-transition: background-position .7s;
   transition: background-position .7s;
 }
+
+.rating-picker {
+  width: max-content;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.rating-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rating-picker label {
+  width: 36px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border-radius: 6px;
+  color: #b7c1bc;
+  font-size: 24px;
+  cursor: pointer;
+  transition: color 140ms ease, transform 140ms ease;
+}
+
+.rating-picker label:hover,
+.rating-picker label:hover ~ label,
+.rating-picker input:checked + label,
+.rating-picker input:checked + label ~ label {
+  color: #edae20;
+}
+
+.rating-picker label:hover { transform: translateY(-1px) scale(1.08); }
+.rating-picker input:focus-visible + label { outline: 2px solid #286957; outline-offset: 1px; }

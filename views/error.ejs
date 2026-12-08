@@ -1,9 +1,7 @@
 <% layout("/layouts/boilerplate") %>
-
-<div class="row mt-3">
-    <div class="alert alert-danger col-6 offset-3" role="alert">
-        <!-- <svg class="bi flex-shrink-0 me-2" role="img" aria-label="Danger:"><use xlink:href="#exclamation-triangle-fill"/></svg> -->
-       <p class="alert-heading"> <%= err.message %></p>
-       
-    </div>
-</div>
+<main class="error-page">
+    <p class="eyebrow">A small detour</p>
+    <h1><%= typeof pageTitle === "undefined" ? "Something went wrong" : pageTitle %></h1>
+    <p><%= err.message %></p>
+    <a class="button-dark" href="/listings">Back to stays</a>
+</main>
