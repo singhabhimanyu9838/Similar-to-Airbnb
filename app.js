@@ -26,14 +26,6 @@ const userRouter = require("./routes/user.js");
 const dbUrl = process.env.ATLASDB_URL;
 
 
-main()
-    .then(()=>{
-        console.log("connect to db");
-})
-.catch((err)=>{
-    console.log(err);
-});
-
 async function main() {
     await mongoose.connect(dbUrl);
 }
@@ -58,8 +50,8 @@ const store = MongoStore.create({
   touchAfter:24*3600
 });
 
-store.on("error",() => {
-    console.log("ERROR in MONGO SESSION STORE",err);
+store.on("error",(err) => {
+    console.error("ERROR in MONGO SESSION STORE",err);
 });
 
 const sessionOption = {
@@ -139,12 +131,25 @@ app.use("/" ,userRouter);
 // });
 
 app.use((err,req,res,next)=>{
+    if (res.headersSent) {
+        return next(err);
+    }
     let {statusCode = 500,message = "Something went wrong"} = err;
     res.status(statusCode).render("error.ejs",{err});
     // res.status(statusCode).send(message);
 })
 
 
-app.listen(8080,()=>{
-    console.log("server is listening to port : 8080")
-})
+const port = process.env.PORT || 8080;
+
+main()
+    .then(() => {
+        console.log("Connected to database");
+        app.listen(port, () => {
+            console.log(`Server is listening on port: ${port}`);
+        });
+    })
+    .catch((err) => {
+        console.error("Database connection failed:", err);
+        process.exit(1);
+    });
